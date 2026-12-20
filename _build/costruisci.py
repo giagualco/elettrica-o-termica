@@ -41,3 +41,9 @@ html = (
 out = os.path.join(RADICE, "index.html")
 open(out, "w", encoding="utf-8").write(html)
 print("scritto", out, len(html.encode("utf-8")) // 1024, "KB — base CSS da", os.path.relpath(sorgente_path, RADICE))
+
+# Allineamento al GG Design System (favicon, anteprima, piede, muto 7:1) - dal 20/12/2026
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.expanduser("~/Documents/Claude/GG Design System/tool"))
+from allinea_tool import allinea as _allinea
+_allinea(out)

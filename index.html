@@ -14,7 +14,7 @@
 }
 :root{
   --notte:#080A0F; --ardesia:#131824; --alta:#1B2436; --linea:#232B3C;
-  --ghiaccio:#E6ECF5; --corpo:#AEBACD; --muto:#8593AB;
+  --ghiaccio:#E6ECF5; --corpo:#AEBACD; --muto:#A8B4C7;
   --giallo:#FFE14D; --verde:#35E08D; --scarlatto:#FF8566;
   --font:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
@@ -227,7 +227,25 @@ td.val[colspan]{text-align:right;font-weight:500;color:var(--corpo);white-space:
   table.tre td.val{white-space:normal}
   table.tre td:first-child{width:38%}
 }
+</style><!--gg-tool:inizio-->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' %3E%3Cg fill='none' stroke='%23FFE14D' stroke-linecap='round'%3E%3Cpath d='M21 44.5A32 32 0 0 1 79 44.5' stroke-width='10' opacity='.3'/%3E%3Cpath d='M21 44.5A32 32 0 0 1 44.4 26.5' stroke-width='10'/%3E%3Cpath d='M50 58 63 35.5' stroke-width='11'/%3E%3C/g%3E%3Ccircle cx='50' cy='58' r='7' fill='%23FFE14D'/%3E%3Cpath d='M50 72v14' stroke='%23FFE14D' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#080A0F">
+<meta property="og:site_name" content="Gianluca Gualco Energia">
+<meta property="og:title" content="Elettrica o termica? Il conto vero">
+<meta property="og:description" content="Elettrica o termica? Il confronto su tutti gli anni di possesso: acquisto, carburante o ricarica, manutenzione, bollo, rivendita e CO2. Gratis, senza mail, senza tracciamento.">
+<meta property="og:image" content="https://giagualco.github.io/gualco-it/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+.gg-piede{margin-top:3.5rem;padding-top:1.5rem;border-top:1px solid var(--linea);display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.25rem;color:var(--corpo);font-size:.95rem}
+.gg-piede .gg-firma{display:flex;align-items:center;gap:.6rem;font-weight:500;letter-spacing:.14em;font-size:.8rem;color:var(--muto)}
+.gg-piede .gg-firma svg{width:1.6rem;height:1.6rem;flex:0 0 auto}
+.gg-piede .gg-payoff{color:var(--ghiaccio);font-weight:500}
+.gg-piede nav{display:flex;gap:1.25rem;margin-left:auto}
+.gg-piede a{color:#FFE14D;font-weight:500;text-decoration:none;border-bottom:1px solid rgba(255,225,77,.35)}
+.gg-piede a:hover{color:#fff;border-bottom-color:#fff}
+@media(max-width:560px){.gg-piede nav{margin-left:0;width:100%}}
 </style>
+<!--gg-tool:fine-->
 </head>
 <body>
 <div class="wrap" id="wrap">
@@ -237,7 +255,7 @@ td.val[colspan]{text-align:right;font-weight:500;color:var(--corpo);white-space:
     <span class="contatore" id="contatore"></span>
   </div>
   <div class="barra"><i id="barra"></i></div>
-  <div id="palco"></div>
+  <div id="palco"></div><!--gg-tool:inizio--><footer class="gg-piede"><span class="gg-firma"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#FFE14D" stroke-linecap="round"><path d="M21 44.5A32 32 0 0 1 79 44.5" stroke-width="10" opacity=".3"/><path d="M21 44.5A32 32 0 0 1 44.4 26.5" stroke-width="10"/><path d="M50 58 63 35.5" stroke-width="11"/></g><circle cx="50" cy="58" r="7" fill="#FFE14D"/><path d="M50 72v14" stroke="#FFE14D" stroke-width="10" stroke-linecap="round"/></svg>GIANLUCA GUALCO ENERGIA</span><span class="gg-payoff">I conti veri dell&#x27;energia</span><nav aria-label="Altro"><a href="https://giagualco.github.io/gualco-it/#tool">Gli altri tool</a><a href="https://www.youtube.com/@gianlucagualcoenergia" target="_blank" rel="noopener">Il canale YouTube</a></nav></footer><!--gg-tool:fine-->
 </div>
 <div id="stampa"></div>
 
