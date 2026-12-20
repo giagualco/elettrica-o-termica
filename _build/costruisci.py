@@ -45,5 +45,8 @@ print("scritto", out, len(html.encode("utf-8")) // 1024, "KB — base CSS da", o
 # Allineamento al GG Design System (favicon, anteprima, piede, muto 7:1) - dal 20/12/2026
 import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.expanduser("~/Documents/Claude/GG Design System/tool"))
-from allinea_tool import allinea as _allinea
-_allinea(out)
+try:
+    from allinea_tool import allinea as _allinea
+    _allinea(out)
+except ImportError:
+    print("ATTENZIONE: allinea_tool.py non trovato (GG Design System/tool): pagina NON allineata al sistema")
