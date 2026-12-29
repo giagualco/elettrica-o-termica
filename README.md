@@ -26,7 +26,8 @@ Qui contano le due cose che spostano davvero il risultato:
 - Corregge il consumo **WLTP** per il tipo di strada (in città la termica consuma di più, in
   autostrada l'elettrica) e per lo scostamento reale dal dato omologato.
 - Calcola il prezzo dell'energia dell'elettrica come media pesata fra casa, colonnina lenta e veloce.
-- Conta il **bollo** dalla potenza: le elettriche sono esenti per cinque anni, poi pagano un quarto.
+- Conta il **bollo** dalla potenza: le elettriche sono esenti per cinque anni, poi pagano un quarto. Nel 2027 è esente anche un'auto a benzina, gasolio o ibrida
+  fino a 80 kW (DL 162/2026, art. 2): il conto azzera il primo anno.
 - Stima il **valore di rivendita** con una svalutazione annua, più prudente per l'elettrica.
 - Ricava i km annui, se vuoi, dalla **Cronologia di Google** (Takeout vecchio formato o export
   Spostamenti dal telefono), contando solo i tragitti in auto. Il file non lascia il dispositivo.
@@ -37,11 +38,11 @@ Qui contano le due cose che spostano davvero il risultato:
 
 Tutte le costanti stanno in [`parametri.json`](parametri.json) con fonte e data. Le principali:
 
-- **Carburanti**: Osservatorio prezzi MIMIT, self service sulla rete stradale, 1° novembre 2026:
-  benzina 2,010 €/L, gasolio 2,241 €/L.
-- **Luce di casa**: ARERA, cliente vulnerabile in maggior tutela, IV trimestre 2026: 43,43 c€/kWh.
+- **Carburanti**: Osservatorio prezzi MIMIT, self service sulla rete stradale, media dei prezzi regionali del 29 dicembre 2026:
+  benzina 1,869 €/L, gasolio 2,126 €/L.
+- **Luce di casa**: ARERA, cliente vulnerabile in maggior tutela, media dei quattro trimestri 2026: 33,3 c€/kWh (IV trimestre: 43,43).
 - **Colonnine**: listino Enel X Way Pay Per Use: 0,69 €/kWh in alternata, 0,89 in continua.
-- **Percorrenza**: ISTAT, 10.231 km l'anno per le autovetture (anno 2021, pubblicato 2025).
+- **Percorrenza**: ISTAT, 10.949 km l'anno per i veicoli per trasporto passeggeri (anno 2023, pubblicato 2026).
 - **CO₂ della rete**: ISPRA, rapporto 430/2026: 199,6 g/kWh per i consumi elettrici 2025.
 
 Le voci segnate come **ipotesi** (correzioni per tipo di strada, manutenzione, svalutazione, quote

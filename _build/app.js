@@ -18,22 +18,23 @@ var NOMEFILE="elettrica-o-termica-il-mio-confronto";
    file unico che funziona anche senza rete. */
 
 /* Carburanti: prezzo medio self service sulla rete stradale, Osservatorio prezzi
-   MIMIT, rilevazione del 1° novembre 2026. Cambia ogni giorno: è la costante che
+   MIMIT, medie regionali del 29 dicembre 2026 (media semplice). Cambia ogni giorno: è la costante che
    invecchia per prima. */
-var P_BENZINA=2.010, P_GASOLIO=2.241;
+var P_BENZINA=1.869, P_GASOLIO=2.126;
 
-/* Luce di casa: ARERA, cliente tipo vulnerabile in maggior tutela, IV trimestre 2026
+/* Luce di casa: ARERA, cliente tipo vulnerabile in maggior tutela, media dei quattro
+   trimestri 2026 (0,2797 - 0,3024 - 0,3163 - 0,4343): stessa regola del calcolatore fotovoltaico
    (dal 1° ottobre), imposte incluse: 43,43 c€/kWh, +37,3% sul trimestre prima.
    Sul mercato libero si trova di meno: per questo è modificabile. */
-var P_CASA=0.4343;
+var P_CASA=0.333;
 
 /* Colonnina pubblica: listino Enel X Way, Pay Per Use senza abbonamento, IVA inclusa:
    0,69 €/kWh in corrente alternata, 0,89 in continua fino a 150 kW. */
 var P_AC=0.69, P_DC=0.89;
 
-/* Percorrenza: ISTAT, «Le percorrenze dei veicoli stradali circolanti», anno 2021
-   (giugno 2025): 10.231 km l'anno per l'insieme delle autovetture. */
-var KM_ISTAT=10231;
+/* Percorrenza: ISTAT, «Le percorrenze dei veicoli stradali circolanti», anno 2023
+   (4 settembre 2026): 10.949 km l'anno per i veicoli per trasporto passeggeri. */
+var KM_ISTAT=10949;
 
 /* CO2 di sola combustione, così il confronto è alla pari con il fattore ISPRA della
    rete, che conta le centrali e non l'estrazione del gas. Benzina e gasolio: fattori
@@ -45,6 +46,10 @@ var CO2_BENZINA=2.33, CO2_GASOLIO=2.65, CO2_RETE=0.1996;
    Elettriche: esenti per i primi 5 anni dall'immatricolazione, poi un quarto della
    tariffa (in alcune regioni, come Piemonte e Lombardia, le regole sono più favorevoli). */
 var BOLLO_KW=2.58, BOLLO_KW_OLTRE=3.87, BOLLO_ESENZIONE_EL=5, BOLLO_QUOTA_EL=0.25;
+/* Esenzione 2027: DL 162/2026 art. 2, convertito dalla L. 209/2026. Persone fisiche, una sola auto
+   a benzina o gasolio (anche ibrida) fino a 80 kW, pagamenti in scadenza nel 2027. Vale quindi per
+   il primo anno di possesso; dal 2028 si spegne da sola. */
+var BOLLO_ESENTE_2027_KW=80, BOLLO_ESENTE_2027=new Date().getFullYear()<=2027;
 
 /* Quanto cambia il consumo rispetto al WLTP nei tre tipi di percorso. Sono IPOTESI:
    le termiche consumano di più in città, le elettriche in autostrada (alla velocità
@@ -130,11 +135,13 @@ function calcola(km){
   E.residuo=S.prezzoE*Math.pow(1-S.svalE/100,n);
 
   var bT=tariffaBollo(S.kwT), bE=tariffaBollo(S.kwE)*BOLLO_QUOTA_EL;
+  T.bolloEsente=BOLLO_ESENTE_2027 && S.kwT<=BOLLO_ESENTE_2027_KW;
   T.cum=[T.esborso]; E.cum=[E.esborso]; T.bollo=0; E.bollo=0;
   for(var a=1;a<=n;a++){
     var beA = a<=BOLLO_ESENZIONE_EL ? 0 : bE;
-    T.bollo+=bT; E.bollo+=beA;
-    T.cum.push(T.cum[a-1]+T.energia+T.man+T.ass+bT);
+    var btA = T.bolloEsente&&a===1 ? 0 : bT;
+    T.bollo+=btA; E.bollo+=beA;
+    T.cum.push(T.cum[a-1]+T.energia+T.man+T.ass+btA);
     E.cum.push(E.cum[a-1]+E.energia+E.man+E.ass+beA);
   }
   T.bolloAnno=bT; E.bolloAnno=bE;
@@ -226,7 +233,7 @@ var PASSI=[
 
  {id:"km", tipo:"numero", campo:"km", unita:"km all'anno",
   titolo:"Quanti chilometri fai in un anno?",
-  aiuto:"È il numero che sposta di più il risultato. Se non lo sai, guarda i due ultimi tagliandi o la revisione. La media italiana è <strong>10.231 km</strong> (ISTAT)."},
+  aiuto:"È il numero che sposta di più il risultato. Se non lo sai, guarda i due ultimi tagliandi o la revisione. La media italiana è <strong>10.949 km</strong> (ISTAT, dati 2023)."},
 
  {id:"percorso", tipo:"singola", campo:"percorso",
   titolo:"Che strade fai, soprattutto?",
@@ -434,7 +441,7 @@ function disegnaEsito(soloRicalcolo){
      r3("Carburante o ricarica",eur(T.energia),eur(E.energia))+
      r3("Manutenzione e gomme",eur(T.man),eur(E.man))+
      r3("Assicurazione",eur(T.ass),eur(E.ass))+
-     r3("Bollo",eur(T.bolloAnno),E.bolloAnno>0&&n>BOLLO_ESENZIONE_EL?"0 € per 5 anni, poi "+eur(E.bolloAnno):"0 €")+
+     r3("Bollo",T.bolloEsente?"0 € nel 2027"+(n>1?", poi "+eur(T.bolloAnno):""):eur(T.bolloAnno),E.bolloAnno>0&&n>BOLLO_ESENZIONE_EL?"0 € per 5 anni, poi "+eur(E.bolloAnno):"0 €")+
      r3("Per fare 100 km",num(T.per100,2)+" €",num(E.per100,2)+" €")+
 
      '<tr class="sez"><td colspan="3">In '+n+' anni</td></tr>'+
@@ -483,9 +490,9 @@ function disegnaEsito(soloRicalcolo){
   var hIp='<div class="carta"><p class="occhiello">Le carte scoperte</p><h2>Con che numeri ho calcolato</h2>'+
      '<p class="nota">Sono tutti qui, con la fonte e la data. Se non sei d\'accordo con uno, cambialo: il risultato si rifà da solo. È il motivo per cui questo strumento esiste.</p>'+
      '<div class="griglia-ip">'+
-     ipCampo("pBenz","Benzina (€/L)",S.pBenz,0.001,"Prezzo medio self service sulla rete stradale, Osservatorio prezzi MIMIT, 1° novembre 2026. Cambia ogni giorno.")+
-     ipCampo("pGas","Gasolio (€/L)",S.pGas,0.001,"Stessa fonte e stessa data: MIMIT, 1° novembre 2026, self service.")+
-     ipCampo("pCasa","Luce di casa (€/kWh)",S.pCasa,0.001,"ARERA, cliente tipo vulnerabile in maggior tutela, IV trimestre 2026, imposte incluse: +37,3% sul trimestre prima. Sul mercato libero si trova di meno: guarda la tua bolletta.")+
+     ipCampo("pBenz","Benzina (€/L)",S.pBenz,0.001,"Self service, rete stradale: media dei prezzi regionali dell'Osservatorio MIMIT, 29 dicembre 2026. Cambia ogni giorno.")+
+     ipCampo("pGas","Gasolio (€/L)",S.pGas,0.001,"Stessa fonte e stessa data: MIMIT, 29 dicembre 2026, self service.")+
+     ipCampo("pCasa","Luce di casa (€/kWh)",S.pCasa,0.001,"Media dei quattro trimestri 2026 di ARERA, cliente tipo vulnerabile in maggior tutela, imposte incluse. Il solo IV trimestre è a 0,434. Uso la media perché il conto copre molti anni: guarda la tua bolletta.")+
      ipCampo("pAC","Colonnina lenta (€/kWh)",S.pAC,0.01,"Listino Enel X Way, Pay Per Use senza abbonamento, corrente alternata, IVA inclusa. Con un abbonamento si scende a 0,45-0,50.")+
      ipCampo("pDC","Colonnina veloce (€/kWh)",S.pDC,0.01,"Listino Enel X Way, corrente continua fino a 150 kW. Oltre i 150 kW sono 0,99.")+
      ipCampo("quotaCasa","Ricariche fatte a casa (%)",Math.round(q.casa*100),5,"Non è un dato misurato: è l'ipotesi che discende dalla tua risposta — 90% se ricarichi quasi sempre a casa, 50% un po' e un po', 0% senza box. Cambiala se sai come fai.")+
@@ -496,7 +503,7 @@ function disegnaEsito(soloRicalcolo){
      ipCampo("manE","Manutenzione elettrica (€/anno)",S.manE,50,"Ipotesi: niente olio né frizione, freni che durano di più; le gomme si consumano un po' prima per il peso.")+
      ipCampo("assT","Assicurazione termica (€/anno)",S.assT,50,"Uguale per le due auto di partenza, così non sposta il risultato. Mettici i tuoi preventivi: fra le due la differenza può esserci.")+
      ipCampo("assE","Assicurazione elettrica (€/anno)",S.assE,50,"Come sopra.")+
-     ipCampo("kwT","Potenza termica (kW)",S.kwT,1,"Serve per il bollo: 2,58 €/kW fino a 100 kW e 3,87 €/kW oltre, tariffa ordinaria Euro 4-6. La trovi sul libretto, alla voce P.2.")+
+     ipCampo("kwT","Potenza termica (kW)",S.kwT,1,"Serve per il bollo: 2,58 €/kW fino a 100 kW e 3,87 €/kW oltre, tariffa ordinaria Euro 4-6. La trovi sul libretto, alla voce P.2. Nel 2027 una persona fisica non paga il bollo su un'auto fino a 80 kW (una sola, la meno potente): qui il primo anno è a zero (DL 162/2026, art. 2; nelle regioni a statuto speciale serve un accordo).")+
      ipCampo("kwE","Potenza elettrica (kW)",S.kwE,1,"Le elettriche non pagano il bollo per 5 anni, poi un quarto della tariffa. In alcune regioni, come Piemonte e Lombardia, va meglio: controlla la tua.")+
      ipCampo("svalT","Svalutazione termica (% l'anno)",S.svalT,1,"Ipotesi: perde il "+S.svalT+"% del valore ogni anno, quindi dopo "+n+" anni vale il "+num(100*Math.pow(1-S.svalT/100,n))+"% del prezzo.")+
      ipCampo("svalE","Svalutazione elettrica (% l'anno)",S.svalE,1,"Ipotesi più prudente: l'usato elettrico oggi si svaluta più in fretta, perché i modelli nuovi migliorano autonomia e prezzo. È la voce più incerta del conto.")+
@@ -597,7 +604,7 @@ function costruisciReport(r){
     riga("CO₂ all'anno",num(T.co2/1000,1)+" t",num(E.co2/1000,1)+" t")+
     '</table>'+
     '<h2>Le ipotesi che ho usato</h2><ul>'+
-    '<li>Benzina '+num(S.pBenz,3)+' €/L, gasolio '+num(S.pGas,3)+' €/L (MIMIT, 1/11/2026).</li>'+
+    '<li>Benzina '+num(S.pBenz,3)+' €/L, gasolio '+num(S.pGas,3)+' €/L (MIMIT, 29/12/2026).</li>'+
     '<li>Ricarica: '+num(q.casa*100)+'% a casa a '+num(S.pCasa,3)+' €/kWh, '+num(q.ac*100)+'% in colonnina lenta a '+num(S.pAC,2)+', '+num(q.dc*100)+'% in veloce a '+num(S.pDC,2)+'.</li>'+
     '<li>Consumo su strada: +'+S.scostT+'% sul WLTP per la termica, +'+S.scostE+'% per l\'elettrica, più la correzione per il tipo di strada.</li>'+
     '<li>Svalutazione: '+S.svalT+'% l\'anno per la termica, '+S.svalE+'% per l\'elettrica.</li>'+
